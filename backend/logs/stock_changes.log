@@ -1,0 +1,3 @@
+[2026-01-29 09:05:30] CREATE | Product: Iphone 16 (ID: 10) | 0 → 2 (+2) | User: 2 | Data: {"price":230000,"category_id":16}
+[2026-01-29 09:19:52] CREATE | Product: usb cable (ID: 11) | 0 → 100 (+100) | User: 3 | Data: {"price":200,"category_id":17}
+[2026-01-29 09:28:23] CREATE | Product: nokia (ID: 12) | 0 → 5 (+5) | User: 4 | Data: {"price":20000,"category_id":16}

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .stat-box h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .stat-box .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        .table-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .table-section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .empty-message {
+            color: #999;
+            font-style: italic;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: background 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            background: #764ba2;
+        }
+        
+        .error {
+            background: #ff6b6b;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Database Viewer</h1>
+        
+        <button class="refresh-btn" onclick="loadDatabase()">🔄 Refresh</button>
+        
+        <div id="error"></div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <h3>👥 Users</h3>
+                <div class="number" id="userCount">0</div>
+            </div>
+            <div class="stat-box">
+                <h3>📋 Categories</h3>
+                <div class="number" id="categoryCount">0</div>
+            </div>
+            <div class="stat-box">
+                <h3>🛍️ Products</h3>
+                <div class="number" id="productCount">0</div>
+            </div>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="table-section">
+            <h2>👥 Users</h2>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody id="usersBody">
+                    <tr><td colspan="4" class="empty-message">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Categories Table -->
+        <div class="table-section">
+            <h2>📋 Categories</h2>
+            <table id="categoriesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody id="categoriesBody">
+                    <tr><td colspan="4" class="empty-message">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Products Table -->
+        <div class="table-section">
+            <h2>🛍️ Products</h2>
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Description</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody id="productsBody">
+                    <tr><td colspan="7" class="empty-message">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+        
+        async function loadDatabase() {
+            try {
+                document.getElementById('error').innerHTML = '';
+                
+                const response = await fetch('http://localhost:8000/view_database.php');
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('error').innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                    return;
+                }
+                
+                // Update stats
+                document.getElementById('userCount').textContent = data.stats.total_users;
+                document.getElementById('categoryCount').textContent = data.stats.total_categories;
+                document.getElementById('productCount').textContent = data.stats.total_products;
+                
+                // Load Users
+                const usersBody = document.getElementById('usersBody');
+                if (data.users.length === 0) {
+                    usersBody.innerHTML = '<tr><td colspan="4" class="empty-message">No users found</td></tr>';
+                } else {
+                    usersBody.innerHTML = data.users.map(user => `
+                        <tr>
+                            <td>${user.id}</td>
+                            <td><strong>${user.username}</strong></td>
+                            <td>${user.email}</td>
+                            <td>${formatDate(user.created_at)}</td>
+                        </tr>
+                    `).join('');
+                }
+                
+                // Load Categories
+                const categoriesBody = document.getElementById('categoriesBody');
+                if (data.categories.length === 0) {
+                    categoriesBody.innerHTML = '<tr><td colspan="4" class="empty-message">No categories found</td></tr>';
+                } else {
+                    categoriesBody.innerHTML = data.categories.map(cat => `
+                        <tr>
+                            <td>${cat.id}</td>
+                            <td><strong>${cat.name}</strong></td>
+                            <td>${cat.description || '-'}</td>
+                            <td>${formatDate(cat.created_at)}</td>
+                        </tr>
+                    `).join('');
+                }
+                
+                // Load Products
+                const productsBody = document.getElementById('productsBody');
+                if (data.products.length === 0) {
+                    productsBody.innerHTML = '<tr><td colspan="7" class="empty-message">No products found</td></tr>';
+                } else {
+                    productsBody.innerHTML = data.products.map(prod => `
+                        <tr>
+                            <td>${prod.id}</td>
+                            <td><strong>${prod.name}</strong></td>
+                            <td>${prod.category_name || '-'}</td>
+                            <td>$${prod.price.toFixed(2)}</td>
+                            <td>${prod.stock_quantity}</td>
+                            <td>${prod.description || '-'}</td>
+                            <td>${formatDate(prod.created_at)}</td>
+                        </tr>
+                    `).join('');
+                }
+                
+            } catch (error) {
+                document.getElementById('error').innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Load on page load
+        window.addEventListener('load', loadDatabase);
+    </script>
+</body>
+</html>

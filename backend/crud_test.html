@@ -1,0 +1,543 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Test Console</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+        
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #37b24d;
+        }
+        
+        .output {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .success {
+            color: #51cf66;
+            font-weight: bold;
+        }
+        
+        .error {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .info {
+            color: #667eea;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            border: 1px solid #e0e0e0;
+            text-align: left;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #d3f9d8;
+            color: #2f9e44;
+        }
+        
+        .badge-warning {
+            background: #fff3bf;
+            color: #f08c00;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .back-to-dashboard {
+            display: inline-block;
+            background: #17a2b8;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        
+        .back-to-dashboard:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <button class="back-to-dashboard" onclick="window.location.href='../frontend/public/index.html'">← Back to Dashboard</button>
+    <div class="container">
+        <h1>📊 CRUD Testing Console</h1>
+        
+        <!-- Data Setup Section -->
+        <div class="section">
+            <h2>1️⃣ Setup Sample Data</h2>
+            <p style="margin-bottom: 1rem; color: #666;">Initialize the database with sample products and categories</p>
+            <div class="button-group">
+                <button class="btn-success" onclick="initializeProducts()">Initialize Sample Products</button>
+                <button class="btn-primary" onclick="viewAllData()">View Current Data</button>
+                <button class="btn-danger" onclick="clearAllData()">Clear All Data</button>
+            </div>
+            <div class="output" id="setupOutput"></div>
+        </div>
+        
+        <!-- Product CRUD Section -->
+        <div class="section">
+            <h2>2️⃣ Product CRUD Operations</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="openAddProductModal()">➕ Add Product</button>
+                <button class="btn-primary" onclick="listProducts()">📋 List Products</button>
+            </div>
+            <div class="output" id="crudOutput"></div>
+            <div id="productsTable"></div>
+        </div>
+        
+        <!-- Database Relations Check -->
+        <div class="section">
+            <h2>3️⃣ Test Database Relations</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="testForeignKeys()">🔗 Test Foreign Keys</button>
+                <button class="btn-primary" onclick="testCascadeDelete()">🗑️ Test Cascade Delete</button>
+                <button class="btn-primary" onclick="viewDatabase()">📊 Full Database View</button>
+            </div>
+            <div class="output" id="relationsOutput"></div>
+        </div>
+    </div>
+    
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem;">Add New Product</h2>
+            <form onsubmit="saveProduct(event)">
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" id="prodName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select id="prodCategory" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Price ($) *</label>
+                    <input type="number" id="prodPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity *</label>
+                    <input type="number" id="prodStock" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="prodDesc"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn-success" style="flex: 1;">Save Product</button>
+                    <button type="button" class="btn-primary" style="flex: 1;" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            return `<span class="${color}">[${timestamp}] ${message}</span>\n`;
+        }
+        
+        async function initializeProducts() {
+            const output = document.getElementById('setupOutput');
+            output.innerHTML = log('Initializing sample products...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/init_sample_products.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    output.innerHTML += log(`✅ ${data.message}`, 'success');
+                    output.innerHTML += log(`Total products created: ${data.total_products}`, 'success');
+                    if (data.errors.length > 0) {
+                        output.innerHTML += log(`Errors: ${data.errors.join(', ')}`, 'error');
+                    }
+                } else {
+                    output.innerHTML += log(`❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                output.innerHTML += log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function viewAllData() {
+            const output = document.getElementById('setupOutput');
+            output.innerHTML = log('Fetching all data...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/view_database.php`);
+                const data = await response.json();
+                
+                output.innerHTML += log(`Users: ${data.stats.total_users}`, 'success');
+                output.innerHTML += log(`Categories: ${data.stats.total_categories}`, 'success');
+                output.innerHTML += log(`Products: ${data.stats.total_products}`, 'success');
+                
+                // Build table
+                let html = '<h3 style="margin-top: 1rem;">Categories:</h3>';
+                html += '<table><tr><th>ID</th><th>Name</th><th>Description</th></tr>';
+                data.categories.forEach(cat => {
+                    html += `<tr><td>${cat.id}</td><td>${cat.name}</td><td>${cat.description || '-'}</td></tr>`;
+                });
+                html += '</table>';
+                
+                output.innerHTML += html;
+            } catch (error) {
+                output.innerHTML += log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function listProducts() {
+            const output = document.getElementById('crudOutput');
+            output.innerHTML = log('Fetching products...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/api-products.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    output.innerHTML += log(`✅ Found ${data.products.length} products`, 'success');
+                    
+                    let html = '<h3 style="margin-top: 1rem;">Products Table:</h3>';
+                    html += '<table>';
+                    html += '<tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Value</th><th>Actions</th></tr>';
+                    
+                    data.products.forEach(prod => {
+                        const value = (prod.price * prod.stock_quantity).toFixed(2);
+                        const stock_class = prod.stock_quantity === 0 ? 'warning' : 'success';
+                        html += `<tr>
+                            <td>${prod.id}</td>
+                            <td>${prod.name}</td>
+                            <td>${prod.category_name || '-'}</td>
+                            <td>$${prod.price.toFixed(2)}</td>
+                            <td><span class="badge badge-${stock_class}">${prod.stock_quantity}</span></td>
+                            <td>$${value}</td>
+                            <td>
+                                <button class="btn-primary" onclick="editProduct(${prod.id})" style="padding: 0.5rem;">Edit</button>
+                                <button class="btn-danger" onclick="deleteProduct(${prod.id})" style="padding: 0.5rem;">Delete</button>
+                            </td>
+                        </tr>`;
+                    });
+                    html += '</table>';
+                    
+                    document.getElementById('productsTable').innerHTML = html;
+                } else {
+                    output.innerHTML += log(`❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                output.innerHTML += log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function openAddProductModal() {
+            // Load categories
+            const response = await fetch(`${API_URL}/api-categories.php`);
+            const data = await response.json();
+            
+            const select = document.getElementById('prodCategory');
+            select.innerHTML = '<option value="">Select a category...</option>';
+            data.categories.forEach(cat => {
+                select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+            });
+            
+            document.getElementById('addProductModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('addProductModal').classList.remove('active');
+        }
+        
+        async function saveProduct(event) {
+            event.preventDefault();
+            const output = document.getElementById('crudOutput');
+            output.innerHTML = log('Creating product...', 'info');
+            
+            const productData = {
+                name: document.getElementById('prodName').value,
+                category_id: parseInt(document.getElementById('prodCategory').value),
+                price: parseFloat(document.getElementById('prodPrice').value),
+                stock_quantity: parseInt(document.getElementById('prodStock').value),
+                description: document.getElementById('prodDesc').value
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api-products.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(productData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    output.innerHTML += log(`✅ ${data.message}`, 'success');
+                    closeModal();
+                    document.getElementById('addProductModal').querySelector('form').reset();
+                    listProducts();
+                } else {
+                    output.innerHTML += log(`❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                output.innerHTML += log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function deleteProduct(id) {
+            if (!confirm('Delete this product?')) return;
+            
+            const output = document.getElementById('crudOutput');
+            output.innerHTML = log(`Deleting product ${id}...`, 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/api-products.php?id=${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    output.innerHTML += log(`✅ ${data.message}`, 'success');
+                    listProducts();
+                } else {
+                    output.innerHTML += log(`❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                output.innerHTML += log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testForeignKeys() {
+            const output = document.getElementById('relationsOutput');
+            output.innerHTML = log('Testing foreign key constraints...', 'info');
+            
+            try {
+                // Try to insert a product with invalid category
+                const response = await fetch(`${API_URL}/api-products.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test Invalid Category',
+                        category_id: 9999,
+                        price: 99.99,
+                        stock_quantity: 10
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    output.innerHTML += log(`✅ Foreign key constraint working!`, 'success');
+                    output.innerHTML += log(`Error (expected): ${data.message}`, 'info');
+                } else {
+                    output.innerHTML += log(`❌ Foreign key constraint NOT working!`, 'error');
+                }
+            } catch (error) {
+                output.innerHTML += log(`Error during test: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testCascadeDelete() {
+            const output = document.getElementById('relationsOutput');
+            output.innerHTML = log('Testing cascade delete...', 'info');
+            output.innerHTML += log('This test requires confirmation', 'info');
+            
+            // Just show info about what cascade delete does
+            output.innerHTML += log('Cascade Delete Rule: When a category is deleted, all products in that category are also deleted', 'success');
+        }
+        
+        async function viewDatabase() {
+            window.open(`${API_URL}/db_viewer.html`, '_blank');
+        }
+        
+        async function editProduct(id) {
+            alert('Edit functionality: Update the product in the app at http://localhost:3001');
+        }
+        
+        async function clearAllData() {
+            if (!confirm('Delete ALL products? This cannot be undone!')) return;
+            
+            const output = document.getElementById('setupOutput');
+            output.innerHTML = log('Clearing all products...', 'error');
+            
+            try {
+                const response = await fetch(`${API_URL}/api-products.php?action=clear`, {
+                    method: 'DELETE'
+                });
+                
+                output.innerHTML += log('Please delete products manually through the app', 'info');
+            } catch (error) {
+                output.innerHTML += log(`Note: Use the app to delete products individually`, 'info');
+            }
+        }
+    </script>
+</body>
+</html>

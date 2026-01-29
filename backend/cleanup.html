@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Sample Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .loading {
+            text-align: center;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗑️ Clear Sample Data</h1>
+        <div class="info">
+            <strong>⚠️ Warning:</strong> This will delete all sample phone shop data 
+            (Smartphones, Tablets, Headphones, Chargers, Cases & Covers, Screen Protectors, Power Banks, Cables)
+            and their products. Your custom data will be preserved.
+        </div>
+        
+        <button onclick="clearSampleData()" id="clearBtn">Clear Sample Data</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function clearSampleData() {
+            const btn = document.getElementById('clearBtn');
+            const resultDiv = document.getElementById('result');
+            
+            btn.disabled = true;
+            resultDiv.innerHTML = '<div class="loading">Processing... please wait</div>';
+            
+            try {
+                const response = await fetch('http://localhost:8000/clear_sample_data.php', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>✓ Success!</strong><br>
+                            ${data.message}
+                        </div>
+                    `;
+                    btn.style.display = 'none';
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <strong>✗ Error:</strong><br>
+                            ${data.message}
+                        </div>
+                    `;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>✗ Network Error:</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
